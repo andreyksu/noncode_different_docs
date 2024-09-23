@@ -1,0 +1,85 @@
+Using needs with Artifacts (Recommended)
+stages:
+  - detect
+  - build
+
+detect_changes:
+  stage: detect
+  script:
+    - |
+      if [ "$SOME_CONDITION" = "true" ]; then
+        echo "SKIP_BUILD=true" > skip_variables.env
+      else
+        echo "SKIP_BUILD=false" > skip_variables.env
+      fi
+  artifacts:
+    reports:
+      dotenv: skip_variables.env
+
+build:
+  stage: build
+  script:
+    - echo "Building..."
+    - if [ "$SKIP_BUILD" = "true" ]; then exit 0; fi
+    - echo "Actual build commands here"
+  needs: ["detect_changes"]
+
+Using Job Artifacts with JSON/YAML
+detect_environment:
+  stage: detect
+  script:
+    - |
+      # Determine if we should skip
+      if [ "$CI_COMMIT_REF_NAME" == "main" ]; then
+        echo '{"skip_deploy": false}' > skip_config.json
+      else
+        echo '{"skip_deploy": true}' > skip_config.json
+      fi
+  artifacts:
+    paths:
+      - skip_config.json
+
+deploy:
+  stage: deploy
+  script:
+    - |
+      # Read the config from previous job
+      SKIP_DEPLOY=$(cat skip_config.json | jq -r '.skip_deploy')
+      if [ "$SKIP_DEPLOY" = "true" ]; then
+        echo "Skipping deployment"
+        exit 0
+      fi
+      echo "Deploying..."
+  needs: ["detect_environment"]
+
+
+Using rules with Variables from Artifacts
+determine_skip:
+  stage: prepare
+  script:
+    - |
+      # Complex logic to determine if we should skip
+      if [[ "$CI_COMMIT_MESSAGE" == *"[skip-tests]"* ]]; then
+        echo "true" > .skip-tests
+      else
+        echo "false" > .skip-tests
+      fi
+  artifacts:
+    paths:
+      - .skip-tests
+
+run_tests:
+  stage: test
+  script:
+    - |
+      if [ "$(cat .skip-tests)" = "true" ]; then
+        echo "Tests skipped based on commit message"
+        exit 0
+      fi
+      echo "Running tests..."
+  needs: ["determine_skip"]
+  rules:
+    - exists:
+        - .skip-tests
+
+Using Manual Jobs with Dynamic Conditions

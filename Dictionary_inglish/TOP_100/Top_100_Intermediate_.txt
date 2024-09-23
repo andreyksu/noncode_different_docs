@@ -39,7 +39,7 @@ dissolve;разрушать
 distribute;распространять
 district;район
 elaborate;разрабатывать
-eligible;имеющий право
+eligible;имеющий право;применимы(acceptable);допустимый(valid);правомочный(complement);удовлетворяющий(satisfying);годный(usable)
 embarrassment;затруднение
 emergency;критическое положение
 entourage;окружение

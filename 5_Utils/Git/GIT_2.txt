@@ -1,0 +1,38 @@
+#This will restore the specified file from the target commit to your working directory, while leaving all other files unchanged.
+git checkout <commit-hash> -- path/to/file
+
+This is the more modern approach (Git 2.23+) and does the same thing as the checkout method.
+git restore --source <commit-hash> path/to/file
+git restore --source abc123 --staged --worktree file.txt
+
+git checkout abc123 -- src/main.js
+# or
+git restore --source abc123 src/main.js
+
+-- git checkout restores the file to both the workdir and the index (staged for commit).
+-- git restore (default behavior) restores only to the workdir, unless you use --staged.
+
+# You want to unstage a file (reset the index to a past commit) without touching the workdir.
+git reset abc123 -- file.txt  # Resets staged version to commit `abc123`
+# You’ve staged unwanted changes and want to undo staging (but keep workdir edits).
+
+
+To fully revert a file (workdir + staged):
+Use git checkout <commit> -- <file> or git restore --source <commit> --staged --worktree <file>.
+
+To only revert the workdir (keep staging area intact):
+Use git restore --source <commit> <file>.
+
+To only revert the staging area (keep workdir intact):
+Use git reset <commit> -- <file>.
+
+
+
+#If you want to overwrite a remote branch with your local branch:
+git push --force origin <local-branch>:<remote-branch>
+
+#Create a New Branch from a Remote Commit. If you want a new local branch based on a remote commit:
+git checkout -b <new-branch> <remote>/<branch>@{n}
+
+#If you want your local branch to track a different remote branch (e.g., switch from origin/main to origin/dev):
+git branch --set-upstream-to=origin/<new-remote-branch> <local-branch>
